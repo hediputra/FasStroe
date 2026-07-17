@@ -1,0 +1,6 @@
+{
+  "name": "FasStore",
+  "description": "Marketplace modern khusus produk UMKM Indonesia oleh PT Fas Technology Solutions. Mendukung UMKM Go Digital.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
