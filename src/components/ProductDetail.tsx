@@ -27,6 +27,16 @@ export default function ProductDetail({
   buyerName,
 }: ProductDetailProps) {
   const [activeImage, setActiveImage] = useState(product.imageUrl);
+  const [zoomPos, setZoomPos] = useState({ x: 0, y: 0 });
+  const [showZoom, setShowZoom] = useState(false);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - left) / width) * 100;
+    const y = ((e.clientY - top) / height) * 100;
+    setZoomPos({ x, y });
+  };
+
   const [selectedVariation, setSelectedVariation] = useState(product.variations[0] || "Standard");
   const [quantity, setQuantity] = useState(1);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -183,17 +193,34 @@ export default function ProductDetail({
         
         {/* Left column: Gallery Grid */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-100 shadow-xs">
+          <div 
+            id="detail-main-image-zoom"
+            onMouseEnter={() => setShowZoom(true)}
+            onMouseLeave={() => setShowZoom(false)}
+            onMouseMove={handleMouseMove}
+            className="relative aspect-square w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-100 shadow-xs cursor-zoom-in"
+          >
             <img 
               src={activeImage} 
               alt={product.name} 
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-transform duration-75 ease-out select-none"
+              style={{
+                transform: showZoom ? "scale(2.2)" : "scale(1)",
+                transformOrigin: showZoom ? `${zoomPos.x}% ${zoomPos.y}%` : "center",
+              }}
               referrerPolicy="no-referrer"
             />
             {product.isOfficial && (
-              <span className="absolute top-4 left-4 px-3 py-1 bg-blue-600 text-white font-extrabold text-[10px] rounded-lg tracking-wider uppercase shadow-sm">
+              <span className="absolute top-4 left-4 px-3 py-1 bg-blue-600 text-white font-extrabold text-[10px] rounded-lg tracking-wider uppercase shadow-sm pointer-events-none z-10">
                 Official Product
               </span>
+            )}
+            
+            {/* Subtle floating helper overlay */}
+            {!showZoom && (
+              <div className="absolute bottom-3 right-3 bg-slate-900/70 backdrop-blur-xs text-white text-[9px] font-black uppercase px-2 py-1 rounded-md flex items-center gap-1 pointer-events-none tracking-wider select-none shadow-xs">
+                <span>🔍 Hover untuk zoom detail UMKM</span>
+              </div>
             )}
           </div>
 
